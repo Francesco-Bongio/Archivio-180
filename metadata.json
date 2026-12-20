@@ -1,0 +1,6 @@
+{
+  "name": "Archivio 180",
+  "description": "Enciclopedia completa dei giocatori di freccette divisi per nazionalità: freccette attuali e storiche, peso, sponsor, walkout song, maglia e palmarès.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
