@@ -86,7 +86,7 @@ function getBarrelPath(
   ].join(' ');
 }
 
-export const DartDiagram: React.FC<DartDiagramProps> = ({
+const DartDiagramInner: React.FC<DartDiagramProps> = ({
   dart,
   showDimensions = true,
   compact = false,
@@ -123,9 +123,25 @@ export const DartDiagram: React.FC<DartDiagramProps> = ({
   const gradId = `barrel-grad-${dart.id.replace(/[^a-zA-Z0-9]/g, '')}-${compact ? 'c' : 'f'}`;
 
   const ringPositions: number[] = [];
-  const step = dart.grip === 'micro' ? 4.5 : dart.grip === 'pixel' ? 7 : 6.5;
-  for (let x = xBarrelStart + 14; x < xBarrelStart + barrelLen - 10; x += step) {
-    ringPositions.push(x);
+  if (!compact) {
+    const step = dart.grip === 'micro' ? 4.5 : dart.grip === 'pixel' ? 7 : 6.5;
+    for (let x = xBarrelStart + 14; x < xBarrelStart + barrelLen - 10; x += step) {
+      ringPositions.push(x);
+    }
+  }
+
+  let compactGripPath = '';
+  if (compact) {
+    const step = dart.grip === 'micro' ? 9 : 11;
+    const cmds: string[] = [];
+    for (let x = xBarrelStart + 14; x < xBarrelStart + barrelLen - 10; x += step) {
+      if (dart.grip === 'knurled') {
+        cmds.push(`M${x.toFixed(1)} ${centerY - 18}l6 36m0-36l-6 36`);
+      } else {
+        cmds.push(`M${x.toFixed(1)} ${centerY - 18}v36`);
+      }
+    }
+    compactGripPath = cmds.join('');
   }
 
   return (
@@ -172,91 +188,101 @@ export const DartDiagram: React.FC<DartDiagramProps> = ({
 
         {/* Grip cuts clipped inside barrel */}
         <g clipPath={`url(#${clipId})`}>
-          {ringPositions.map((rx, idx) => {
-            if (dart.grip === 'knurled') {
-              return (
-                <g key={rx}>
-                  <line
-                    x1={rx}
-                    y1={centerY - 22}
-                    x2={rx + 6}
-                    y2={centerY + 22}
-                    stroke="#171614"
-                    strokeOpacity="0.38"
-                    strokeWidth="1.2"
-                  />
-                  <line
-                    x1={rx + 6}
-                    y1={centerY - 22}
-                    x2={rx}
-                    y2={centerY + 22}
-                    stroke="#171614"
-                    strokeOpacity="0.32"
-                    strokeWidth="1.2"
-                  />
-                </g>
-              );
-            }
-            if (dart.grip === 'pixel') {
-              return (
-                <g key={rx}>
+          {compact ? (
+            <path
+              d={compactGripPath}
+              stroke="#171614"
+              strokeOpacity={dart.grip === 'knurled' ? '0.35' : '0.4'}
+              strokeWidth={dart.grip === 'micro' ? '1.1' : '1.6'}
+              fill="none"
+            />
+          ) : (
+            ringPositions.map((rx, idx) => {
+              if (dart.grip === 'knurled') {
+                return (
+                  <g key={rx}>
+                    <line
+                      x1={rx}
+                      y1={centerY - 22}
+                      x2={rx + 6}
+                      y2={centerY + 22}
+                      stroke="#171614"
+                      strokeOpacity="0.38"
+                      strokeWidth="1.2"
+                    />
+                    <line
+                      x1={rx + 6}
+                      y1={centerY - 22}
+                      x2={rx}
+                      y2={centerY + 22}
+                      stroke="#171614"
+                      strokeOpacity="0.32"
+                      strokeWidth="1.2"
+                    />
+                  </g>
+                );
+              }
+              if (dart.grip === 'pixel') {
+                return (
+                  <g key={rx}>
+                    <rect
+                      x={rx}
+                      y={centerY - halfH * 0.72}
+                      width="3"
+                      height={halfH * 0.34}
+                      fill={idx % 3 === 0 ? dart.accentColor : '#171614'}
+                      fillOpacity={idx % 3 === 0 ? 0.75 : 0.42}
+                    />
+                    <rect
+                      x={rx + 1.5}
+                      y={centerY - halfH * 0.16}
+                      width="3"
+                      height={halfH * 0.32}
+                      fill="#171614"
+                      fillOpacity="0.45"
+                    />
+                    <rect
+                      x={rx}
+                      y={centerY + halfH * 0.38}
+                      width="3"
+                      height={halfH * 0.34}
+                      fill={idx % 3 === 0 ? dart.accentColor : '#171614'}
+                      fillOpacity={idx % 3 === 0 ? 0.75 : 0.42}
+                    />
+                  </g>
+                );
+              }
+              // Leave smooth middle gap on dual-cut / signature ringed barrels
+              const isMiddleGap =
+                idx > Math.floor(ringPositions.length * 0.42) &&
+                idx < Math.floor(ringPositions.length * 0.56);
+              if (dart.grip === 'dual-cut' && isMiddleGap) {
+                return (
                   <rect
+                    key={rx}
                     x={rx}
-                    y={centerY - halfH * 0.72}
+                    y={centerY - 22}
                     width="3"
-                    height={halfH * 0.34}
-                    fill={idx % 3 === 0 ? dart.accentColor : '#171614'}
-                    fillOpacity={idx % 3 === 0 ? 0.75 : 0.42}
+                    height="44"
+                    fill={dart.accentColor}
+                    fillOpacity="0.7"
                   />
-                  <rect
-                    x={rx + 1.5}
-                    y={centerY - halfH * 0.16}
-                    width="3"
-                    height={halfH * 0.32}
-                    fill="#171614"
-                    fillOpacity="0.45"
-                  />
-                  <rect
-                    x={rx}
-                    y={centerY + halfH * 0.38}
-                    width="3"
-                    height={halfH * 0.34}
-                    fill={idx % 3 === 0 ? dart.accentColor : '#171614'}
-                    fillOpacity={idx % 3 === 0 ? 0.75 : 0.42}
-                  />
-                </g>
-              );
-            }
-            // Leave smooth middle gap on dual-cut / signature ringed barrels
-            const isMiddleGap =
-              idx > Math.floor(ringPositions.length * 0.42) &&
-              idx < Math.floor(ringPositions.length * 0.56);
-            if (dart.grip === 'dual-cut' && isMiddleGap) {
+                );
+              }
               return (
-                <rect
+                <line
                   key={rx}
-                  x={rx}
-                  y={centerY - 22}
-                  width="3"
-                  height="44"
-                  fill={dart.accentColor}
-                  fillOpacity="0.7"
+                  x1={rx}
+                  y1={centerY - 22}
+                  x2={rx}
+                  y2={centerY + 22}
+                  stroke={idx % 4 === 0 ? dart.accentColor : '#171614'}
+                  strokeOpacity={idx % 4 === 0 ? 0.72 : 0.36}
+                  strokeWidth={dart.grip === 'micro' ? 1.1 : 1.9}
                 />
               );
-            }
-            return (
-              <line
-                key={rx}
-                x1={rx}
-                y1={centerY - 22}
-                x2={rx}
-                y2={centerY + 22}
-                stroke={idx % 4 === 0 ? dart.accentColor : '#171614'}
-                strokeOpacity={idx % 4 === 0 ? 0.72 : 0.36}
-                strokeWidth={dart.grip === 'micro' ? 1.1 : 1.9}
-              />
-            );
-          })}
+            })
+          )}
           {/* Metallic cylindrical shading */}
           <path d={barrelPath} fill={`url(#${gradId})`} />
         </g>
@@ -378,3 +404,6 @@ export const DartDiagram: React.FC<DartDiagramProps> = ({
     </div>
   );
 };
+
+export const DartDiagram = React.memo(DartDiagramInner);
+DartDiagram.displayName = 'DartDiagram';

@@ -55,6 +55,8 @@ export const EditorialInterlude: React.FC = () => {
                   <img
                     src={plate.src}
                     alt={plate.alt}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setFailed((p) => ({ ...p, [idx]: true }))}
                     className="w-full h-full object-cover"

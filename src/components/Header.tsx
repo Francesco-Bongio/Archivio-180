@@ -22,7 +22,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenRandom,
 }) => {
   return (
-    <header className="sticky top-0 z-30 bg-[#F8F6F1]/95 backdrop-blur-sm border-b border-[#DDD8CE]">
+    <header className="sticky top-0 z-30 bg-[#F8F6F1] border-b border-[#DDD8CE]">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single text element wordmark */}
         <button

@@ -57,6 +57,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 src={HERO_IMG}
                 alt="Bersaglio professionale in fibra di sisal illuminato in sala torneo con tre freccette nel triplo 20"
                 referrerPolicy="no-referrer"
+                decoding="async"
+                fetchPriority="high"
                 onError={() => setImgFailed(true)}
                 className="w-full h-full object-cover object-center lg:h-full"
               />

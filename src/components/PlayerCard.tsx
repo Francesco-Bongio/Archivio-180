@@ -17,7 +17,7 @@ interface PlayerCardProps {
   onToggleFavorite: (id: string) => void;
 }
 
-export const PlayerCard: React.FC<PlayerCardProps> = ({
+const PlayerCardInner: React.FC<PlayerCardProps> = ({
   player,
   isFavorite,
   onSelect,
@@ -27,7 +27,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
   const jersey = player.jerseys[0];
 
   return (
-    <article className="group bg-[#FFFFFF] border border-[#DDD8CE] hover:border-[#154734]/60 transition-colors flex flex-col">
+    <article className="cv-card group bg-[#FFFFFF] border border-[#DDD8CE] hover:border-[#154734]/60 transition-colors flex flex-col">
       {/* Top unboxed metadata row + favorite affordance */}
       <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-[#EFECE5]">
         <div className="flex items-center gap-2 text-xs text-[#57534C] min-w-0">
@@ -144,3 +144,6 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
     </article>
   );
 };
+
+export const PlayerCard = React.memo(PlayerCardInner);
+PlayerCard.displayName = 'PlayerCard';

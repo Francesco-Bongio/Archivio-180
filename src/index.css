@@ -66,3 +66,10 @@
   background-color: #C8C1B2;
   border-radius: 999px;
 }
+
+/* Skip layout/paint cost for offscreen player cards */
+.cv-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 360px;
+}
+

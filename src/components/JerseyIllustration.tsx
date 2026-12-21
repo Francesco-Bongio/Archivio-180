@@ -17,7 +17,7 @@ function getContrastText(hex: string): string {
   return lum > 0.62 ? '#171614' : '#FFFFFF';
 }
 
-export const JerseyIllustration: React.FC<JerseyIllustrationProps> = ({
+export const JerseyIllustration: React.FC<JerseyIllustrationProps> = React.memo(({
   jersey,
   size = 'md',
   className = '',
@@ -34,7 +34,7 @@ export const JerseyIllustration: React.FC<JerseyIllustrationProps> = ({
     <div className={`${widthClass} shrink-0 select-none ${className}`}>
       <svg
         viewBox="0 0 200 196"
-        className="w-full h-auto block drop-shadow-sm"
+        className={`w-full h-auto block ${size === 'sm' ? '' : 'drop-shadow-sm'}`}
         role="img"
         aria-label={`Maglia da gara: ${jersey.label}`}
       >
@@ -172,4 +172,5 @@ export const JerseyIllustration: React.FC<JerseyIllustrationProps> = ({
       </svg>
     </div>
   );
-};
+});
+JerseyIllustration.displayName = 'JerseyIllustration';

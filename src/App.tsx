@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_PLAYERS, NATIONS } from './data';
 import type { FilterState, Player, ViewMode } from './types/darts';
 import {
@@ -23,6 +23,8 @@ import { PlayerCard } from './components/PlayerCard';
 import { PlayerDossierModal } from './components/PlayerDossierModal';
 
 const FAVORITES_KEY = 'archivio180_favorites_v1';
+const INITIAL_VISIBLE = 24;
+const PAGE_STEP = 24;
 
 function loadFavorites(): string[] {
   try {
@@ -42,8 +44,13 @@ export default function App() {
   const [favorites, setFavorites] = useState<string[]>(() => loadFavorites());
   const [compareLeftId, setCompareLeftId] = useState<string>('luke-littler');
   const [compareRightId, setCompareRightId] = useState<string>('phil-taylor');
+  const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE);
+  }, [filters]);
 
   useEffect(() => {
     try {
@@ -63,14 +70,29 @@ export default function App() {
     [filters],
   );
 
-  const nationGroups = useMemo(
-    () => groupPlayersByNationality(filteredPlayers, NATIONS),
-    [filteredPlayers],
+  const visiblePlayers = useMemo(
+    () => filteredPlayers.slice(0, visibleCount),
+    [filteredPlayers, visibleCount],
   );
 
+  const nationGroups = useMemo(
+    () => groupPlayersByNationality(visiblePlayers, NATIONS),
+    [visiblePlayers],
+  );
+
+  const nationFullTotals = useMemo(() => {
+    const totals = new Map<string, number>();
+    for (const p of filteredPlayers) {
+      totals.set(p.nationalityCode, (totals.get(p.nationalityCode) ?? 0) + 1);
+    }
+    return totals;
+  }, [filteredPlayers]);
+
+  const favoriteSet = useMemo(() => new Set(favorites), [favorites]);
+
   const favoritePlayers = useMemo(
-    () => ALL_PLAYERS.filter((p) => favorites.includes(p.id)),
-    [favorites],
+    () => ALL_PLAYERS.filter((p) => favoriteSet.has(p.id)),
+    [favoriteSet],
   );
 
   const selectedPlayer = useMemo(
@@ -78,9 +100,9 @@ export default function App() {
     [selectedPlayerId],
   );
 
-  const handleToggleFavorite = (id: string) => {
+  const handleToggleFavorite = useCallback((id: string) => {
     setFavorites((prev) => toggleFavoriteId(prev, id));
-  };
+  }, []);
 
   const handleNavigate = (view: ViewMode) => {
     setActiveView(view);
@@ -131,9 +153,9 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenPlayer = (player: Player) => {
+  const handleOpenPlayer = useCallback((player: Player) => {
     setSelectedPlayerId(player.id);
-  };
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F6F1] text-[#171614]">
@@ -202,9 +224,14 @@ export default function App() {
                           </div>
                         </div>
                         <p className="text-xs font-mono tabular-nums text-[#57534C] shrink-0">
-                          {group.players.length}{' '}
-                          {group.players.length === 1 ? 'giocatore' : 'giocatori'}
-                          {group.worldTitles > 0 ? ` · ${group.worldTitles} titoli mondiali` : ''}
+                          {(() => {
+                            const fullCount = nationFullTotals.get(group.nation.code) ?? group.players.length;
+                            const countLabel =
+                              group.players.length < fullCount
+                                ? `${group.players.length} di ${fullCount} giocatori`
+                                : `${group.players.length} ${group.players.length === 1 ? 'giocatore' : 'giocatori'}`;
+                            return `${countLabel}${group.worldTitles > 0 ? ` · ${group.worldTitles} titoli mondiali` : ''}`;
+                          })()}
                         </p>
                       </div>
 
@@ -213,7 +240,7 @@ export default function App() {
                           <PlayerCard
                             key={player.id}
                             player={player}
-                            isFavorite={favorites.includes(player.id)}
+                            isFavorite={favoriteSet.has(player.id)}
                             onSelect={handleOpenPlayer}
                             onToggleFavorite={handleToggleFavorite}
                           />
@@ -224,17 +251,45 @@ export default function App() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredPlayers.map((player) => (
+                  {visiblePlayers.map((player) => (
                     <PlayerCard
                       key={player.id}
                       player={player}
-                      isFavorite={favorites.includes(player.id)}
+                      isFavorite={favoriteSet.has(player.id)}
                       onSelect={handleOpenPlayer}
                       onToggleFavorite={handleToggleFavorite}
                     />
                   ))}
                 </div>
               )}
+
+              {filteredPlayers.length > visiblePlayers.length && (() => {
+                const remaining = filteredPlayers.length - visiblePlayers.length;
+                const nextBatch = Math.min(PAGE_STEP, remaining);
+                return (
+                  <div className="mt-12 pt-8 border-t border-[#DDD8CE] flex flex-col items-center gap-4">
+                    <p className="text-xs font-mono tabular-nums text-[#57534C]">
+                      Visualizzati {visiblePlayers.length} di {filteredPlayers.length} giocatori
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleCount((prev) => prev + PAGE_STEP)}
+                        className="px-6 py-2.5 text-sm font-medium bg-[#154734] text-[#F8F6F1] rounded-md hover:bg-[#0E3325] transition-colors cursor-pointer"
+                      >
+                        Mostra altri {nextBatch} giocatori ({remaining} rimanenti)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVisibleCount(filteredPlayers.length)}
+                        className="px-5 py-2.5 text-sm font-medium border border-[#C8C1B2] bg-[#FFFFFF] text-[#171614] rounded-md hover:border-[#154734] hover:text-[#154734] transition-colors cursor-pointer"
+                      >
+                        Mostra tutti ({filteredPlayers.length})
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
             </section>
 
             <EditorialInterlude />
