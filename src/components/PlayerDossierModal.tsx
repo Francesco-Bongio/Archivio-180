@@ -72,28 +72,28 @@ export const PlayerDossierModal: React.FC<PlayerDossierModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#171614]/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 bg-[#F8F6F1] overflow-y-auto subtle-scroll flex flex-col"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dossier-player-title"
     >
-      {/* Backdrop click target */}
-      <button
-        type="button"
-        aria-label="Chiudi scheda giocatore"
-        onClick={onClose}
-        className="flex-1 hidden md:block cursor-default"
-      />
-
-      {/* Dossier Panel */}
-      <div className="w-full max-w-[920px] h-full bg-[#F8F6F1] border-l border-[#C8C1B2] overflow-y-auto subtle-scroll flex flex-col">
-        {/* Sticky Dossier Top Bar */}
-        <div className="sticky top-0 z-20 bg-[#F8F6F1]/95 backdrop-blur-sm border-b border-[#DDD8CE] px-5 sm:px-8 h-16 flex items-center justify-between gap-4 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0 text-xs text-[#57534C]">
+      {/* Sticky Dossier Top Bar */}
+      <div className="sticky top-0 z-20 bg-[#F8F6F1] border-b border-[#DDD8CE] shrink-0">
+        <div className="max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0 text-xs text-[#57534C]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 -ml-2 text-xs font-medium text-[#171614] hover:bg-[#EFECE5] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span aria-hidden="true">←</span>
+              Torna
+            </button>
+            <span className="text-[#C8C1B2] hidden sm:inline" aria-hidden="true">|</span>
             <FlagBadge code={player.nationalityCode} size="md" />
             <span className="truncate font-medium text-[#171614]">{player.nationalityName}</span>
-            <span aria-hidden="true">·</span>
-            <span className="shrink-0">{player.tourOrg}</span>
+            <span className="hidden sm:inline" aria-hidden="true">·</span>
+            <span className="shrink-0 hidden sm:inline">{player.tourOrg}</span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -128,9 +128,10 @@ export const PlayerDossierModal: React.FC<PlayerDossierModalProps> = ({
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Main Dossier Content */}
-        <div className="px-5 sm:px-8 py-8 space-y-10">
+      {/* Main Dossier Content */}
+      <div className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-10 py-8 sm:py-10 space-y-10">
           {/* Identity Header */}
           <header className="pb-7 border-b border-[#DDD8CE]">
             <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#57534C]">
@@ -573,7 +574,6 @@ export const PlayerDossierModal: React.FC<PlayerDossierModalProps> = ({
               </div>
             )}
           </section>
-        </div>
       </div>
     </div>
   );
