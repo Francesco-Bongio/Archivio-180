@@ -14,7 +14,7 @@ export type JerseyPattern =
 
 export type PlayerStatus = 'active' | 'legend';
 export type ThrowingHand = 'Destra' | 'Sinistra';
-export type ViewMode = 'players' | 'nations' | 'compare' | 'favorites';
+export type ViewMode = 'players' | 'nations' | 'tournaments' | 'compare' | 'favorites';
 
 export interface DartSetup {
   id: string;

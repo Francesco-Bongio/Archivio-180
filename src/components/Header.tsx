@@ -11,6 +11,7 @@ interface HeaderProps {
 const NAV_ITEMS: { id: ViewMode; label: string }[] = [
   { id: 'players', label: 'Giocatori' },
   { id: 'nations', label: 'Nazioni' },
+  { id: 'tournaments', label: 'Tornei' },
   { id: 'compare', label: 'Confronto' },
   { id: 'favorites', label: 'Preferiti' },
 ];
@@ -76,7 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile navigation strip (keeps total sticky header concise) */}
       <nav
         aria-label="Navigazione mobile"
-        className="md:hidden flex items-center justify-around border-t border-[#DDD8CE] bg-[#F8F6F1] px-2 h-11"
+        className="md:hidden flex items-center justify-between gap-1 overflow-x-auto border-t border-[#DDD8CE] bg-[#F8F6F1] px-2 h-11"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeView === item.id;

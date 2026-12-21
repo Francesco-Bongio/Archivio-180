@@ -21,6 +21,7 @@ import { HeroSection } from './components/HeroSection';
 import { NationsAtlasView } from './components/NationsAtlasView';
 import { PlayerCard } from './components/PlayerCard';
 import { PlayerDossierModal } from './components/PlayerDossierModal';
+import { TournamentsView } from './components/TournamentsView';
 
 const FAVORITES_KEY = 'archivio180_favorites_v1';
 const INITIAL_VISIBLE = 24;
@@ -303,6 +304,13 @@ export default function App() {
           />
         )}
 
+        {activeView === 'tournaments' && (
+          <TournamentsView
+            players={ALL_PLAYERS}
+            onOpenPlayer={handleOpenPlayer}
+          />
+        )}
+
         {activeView === 'compare' && (
           <CompareView
             players={ALL_PLAYERS}
@@ -346,6 +354,13 @@ export default function App() {
               className="hover:text-[#171614] hover:underline cursor-pointer"
             >
               Nazioni
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavigate('tournaments')}
+              className="hover:text-[#171614] hover:underline cursor-pointer"
+            >
+              Tornei
             </button>
             <button
               type="button"
